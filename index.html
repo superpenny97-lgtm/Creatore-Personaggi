@@ -601,6 +601,10 @@
   .skill-info { min-width: 0; overflow-wrap: anywhere; padding-right: 6px; }
   .skill-controls { flex-shrink: 0; gap: 6px; }
   @media print { .subtitle, #print-budget-summary, #budget-badge { color: #000 !important; } .shop-grid, .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .help { font-size: .78rem; line-height: 1.35; color: var(--text-muted); font-weight: normal; margin-top: 3px; text-transform: none; }
+  p.help { margin: 0 0 12px; font-size: .88rem; color: var(--text-main); border-left: 2px solid var(--neon-cyan); padding-left: 10px; }
+  @media screen { .stats-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } .stat-box { display: flex; flex-direction: column; } .stat-box .stat-btns { margin-top: auto; padding-top: 6px; } }
+  @media print { .help { display: none !important; } }
 </style>
 </head>
 <body>
@@ -612,6 +616,7 @@
 
   <div class="panel yellow">
     <h2>1. Identità &amp; Ruolo</h2>
+    <p class="help no-print"><strong>Cosa fare:</strong> scrivi il soprannome del personaggio, scegli il ruolo (il suo "mestiere") e poi uno dei due stili, che assegna già i punteggi consigliati. Non sai quale ruolo? Se ti piace combattere, parti dal Solitario.</p>
     <div class="grid-2">
       <div><label class="field-label" for="char-handle">Handle (Nome in codice)</label>
         <input type="text" id="char-handle" maxlength="60" placeholder="Es. Johnny, V, Razor..."><div class="print-only-val" id="print-handle"></div></div>
@@ -626,6 +631,7 @@
 
   <div class="panel">
     <h2><span>2. Caratteristiche</span><span id="stat-total-badge" class="no-print" style="font-size:.9rem"></span></h2>
+    <p class="help no-print"><strong>Cosa fare:</strong> puoi lasciare i valori così. Per cambiarli, togli un punto a una voce con "-" e aggiungilo a un'altra con "+". Ogni voce va da 2 a 10, il totale è 60.</p>
     <div class="stats-grid" id="stats-container"></div>
     <div class="derived-bar" id="derived-container"></div>
     <div class="add-row"><button class="btn-text" data-act="preset">Ripristina valori del focus</button></div>
@@ -633,9 +639,12 @@
 
   <div class="panel">
     <h2><span>3. Abilità</span><span id="skill-points-badge" style="font-size:.95rem;color:var(--neon-yellow)"></span></h2>
+    <p class="help no-print"><strong>Cosa fare:</strong> le abilità sono ciò che il personaggio sa fare. Con "+" metti punti in ciò che vuoi fare spesso: meglio poche abilità alte che tante basse.</p>
     <h3 class="sub">// DI RUOLO</h3>
+    <p class="help no-print">40 punti per le abilità del tuo mestiere (massimo 10 ciascuna). La prima, bordata in giallo, è esclusiva del ruolo.</p>
     <div class="skills-list" id="skills-container"></div>
     <h3 class="sub">// LIBERE <span id="free-badge"></span></h3>
+    <p class="help no-print">15 punti per tutto il resto. Scegli un'abilità dal menu, premi "Aggiungi" e assegna i punti. Se non la trovi, creala tu.</p>
     <div class="skills-list" id="free-container"></div>
     <div class="add-row">
       <select id="generic-select" aria-label="Abilità generica"></select>
@@ -651,6 +660,7 @@
 
   <div class="panel red">
     <h2><span>4. Equipaggiamento &amp; Cyberware</span><span id="budget-badge" style="font-size:.95rem"></span></h2>
+    <p class="help no-print"><strong>Cosa fare:</strong> hai 2000 eurodollari (EB), spunta ciò che vuoi comprare. Consiglio: prima un'arma e un'armatura, poi il cyberware, che costa Umanità. "PU" è la Perdita di Umanità, "SP" quanto danno ferma un'armatura.</p>
     <div class="shop-grid">
       <div class="shop-category" id="cat-weapons"><h3>// ARMI &amp; PROTEZIONI</h3><div id="weapons-list"></div><div class="empty-print-msg">Nessuna arma o armatura selezionata.</div></div>
       <div class="shop-category" id="cat-cyber"><h3>// IMPIANTI CYBERWARE</h3><div id="cyber-list"></div><div class="empty-print-msg">Nessun impianto cyberware selezionato.</div></div>
@@ -660,14 +670,19 @@
 
   <div class="panel">
     <h2>5. Scheda da Combattimento</h2>
-    <h3 class="sub">// ARMI &amp; MUNIZIONI</h3><div id="combat-weapons"></div>
-    <h3 class="sub">// SP PER LOCAZIONE</h3><div class="sp-grid" id="sp-container"></div>
-    <div class="skill-stat" style="margin-top:6px">Viene mostrato l'SP più alto per locazione; l'eventuale bonus da strati sovrapposti si calcola a mano.</div>
-    <h3 class="sub">// FERITE (penalità al tiro Stordimento)</h3><div class="wound-grid" id="wound-container"></div>
+    <p class="help no-print"><strong>Cosa fare:</strong> per ora niente, si compila da sola. Durante il gioco segnerai qui colpi sparati e ferite.</p>
+    <h3 class="sub">// ARMI &amp; MUNIZIONI</h3>
+    <p class="help no-print">Il numero in grassetto è ciò che sommi al dado per colpire. Segna una casella per ogni colpo sparato.</p><div id="combat-weapons"></div>
+    <h3 class="sub">// SP PER LOCAZIONE</h3>
+    <p class="help no-print">La protezione di ogni parte del corpo: si sottrae ai danni ricevuti lì.</p><div class="sp-grid" id="sp-container"></div>
+    <div class="skill-stat no-print" style="margin-top:6px">Viene mostrato l'SP più alto per locazione; l'eventuale bonus da strati sovrapposti si calcola a mano.</div>
+    <h3 class="sub">// FERITE (penalità al tiro Stordimento)</h3>
+    <p class="help no-print">Segna una casella per ogni punto di danno subito, da sinistra a destra.</p><div class="wound-grid" id="wound-container"></div>
   </div>
 
   <div class="panel yellow">
     <h2>6. Promemoria Regole Rapide</h2>
+    <p class="help no-print"><strong>Come si gioca:</strong> quando fai qualcosa di rischioso, tira un dado a 10 facce (1D10), aggiungi il totale dell'abilità e confrontalo con la Difficoltà.</p>
     <div class="rules-formula"><strong>FORMULA BASE:</strong> 1D10 + Caratteristica + Abilità (+ Modificatori) <strong>&ge; Difficoltà</strong>
       <div style="font-size:.8rem;margin-top:4px">• <strong>10 naturale:</strong> rilancia 1D10 e somma. &nbsp;|&nbsp; • <strong>1 naturale:</strong> fallimento automatico (tabella pasticci del Master).</div></div>
     <div class="grid-2">
@@ -694,7 +709,8 @@
     </ul>
   </div>
 
-  <div class="actions">
+  <p class="help no-print" style="margin-top:20px"><strong>Hai finito?</strong> Premi "Scarica PDF" e manda il file al Master.</p>
+    <div class="actions">
     <button class="btn-main btn-primary" data-act="text">Genera Scheda Testuale</button>
     <button class="btn-main btn-secondary" data-act="pdf">Scarica PDF</button>
     <button class="btn-main btn-secondary" data-act="print">Stampa</button>
@@ -1190,6 +1206,115 @@ const WOUND_LEVELS = [
 ].map(([name, stun]) => ({ name, stun }));
 </script>
 <script>
+/* GUIDA PER NEOFITI: testi mostrati solo a schermo (non in stampa né nel PDF) */
+const HELP_STATS = {
+  INT: "Quanto sei sveglio: notare dettagli, ricordare, ragionare.",
+  RIF: "Riflessi e coordinazione: sparare, combattere, guidare.",
+  TEC: "Manualità: riparare, scassinare, usare strumenti.",
+  FRE: "Sangue freddo sotto pressione e capacità di imporsi.",
+  ATT: "Aspetto e fascino: la prima impressione che fai.",
+  FOR: "Fortuna: punti da spendere in gioco per migliorare un tiro.",
+  MOV: "Velocità: quanto corri e salti.",
+  COS: "Robustezza: quanti danni reggi e quanto pesi sollevi.",
+  EMP: "Capacità di capire gli altri. Cala con il cyberware."
+};
+const HELP_SKILLS = {
+  "Senso del Combattimento": "Solo del Solitario: ti fa agire prima e notare le imboscate.",
+  "Interfaccia": "Solo del Netrunner: muoverti e agire nella Rete.",
+  "Leadership Carismatica": "Solo del Rockerboy: trascinare e influenzare una folla.",
+  "Autorità": "Solo del Poliziotto: farti obbedire grazie al distintivo.",
+  "Famiglia": "Solo del Nomade: chiedere aiuto, mezzi e uomini al tuo clan.",
+  "Credibilità": "Solo del Media: far credere al pubblico ciò che racconti.",
+  "Trafficare (Streetdeal)": "Solo del Fixer: trovare contatti, merci e affari.",
+  "Risorse": "Solo del Corporativo: ottenere mezzi e fondi dall'azienda.",
+  "Riparazioni Improvvisate": "Solo del Tecnico: far funzionare qualcosa al volo, per poco.",
+  "Consapevolezza / Individuare": "Notare indizi, pericoli e persone nascoste.",
+  "Pistole": "Sparare con pistole e revolver.",
+  "Fucili": "Sparare con fucili e fucili a pompa.",
+  "Mitra": "Sparare con pistole mitragliatrici.",
+  "Mischia / Armi Bianche": "Combattere con coltelli, spade e mazze.",
+  "Mischia / Manganello": "Combattere con il manganello e armi simili.",
+  "Arti Marziali": "Combattimento disarmato con tecniche studiate.",
+  "Rissa": "Fare a pugni senza tecniche particolari.",
+  "Schivare / Divincolarsi": "Evitare colpi in mischia e liberarti da una presa.",
+  "Atletica": "Correre, saltare, arrampicarti, lanciare.",
+  "Furtività": "Muoverti senza farti vedere o sentire.",
+  "Armaiolo": "Riparare e modificare armi.",
+  "Tecnologia Base": "Riparare macchine e apparecchi comuni.",
+  "Educazione / Cultura": "Cultura generale e studi.",
+  "Conoscenza Sistema": "Conoscere la Rete, i suoi luoghi e le sue leggende.",
+  "Cybertech": "Riparare e mantenere il cyberware.",
+  "Design Cyberdeck": "Progettare e modificare cyberdeck.",
+  "Composizione / Scrittura": "Scrivere testi chiari ed efficaci.",
+  "Composizione / Musica": "Scrivere canzoni e musica.",
+  "Composizione / Articoli": "Scrivere articoli e servizi.",
+  "Elettronica": "Riparare e costruire dispositivi elettronici.",
+  "Programmare": "Scrivere e modificare programmi.",
+  "Esibirsi / Spettacolo": "Stare sul palco e intrattenere il pubblico.",
+  "Guardaroba e Stile": "Scegliere l'abbigliamento giusto per l'occasione.",
+  "Curare l'Aspetto": "Trucco, acconciatura e presenza curata.",
+  "Suonare Strumento": "Suonare uno strumento musicale.",
+  "Conoscenza della Strada": "Sapere come funziona la strada: dove trovare cose e persone.",
+  "Persuasione & Raggiro": "Convincere, contrattare o mentire.",
+  "Seduzione": "Affascinare qualcuno.",
+  "Percezione Umana": "Capire se qualcuno mente e cosa prova.",
+  "Interrogatorio": "Ottenere informazioni da chi non vuole darle.",
+  "Intimidire": "Convincere con la paura.",
+  "Resistenza": "Sopportare fatica, fame e sforzi prolungati.",
+  "Guidare": "Guidare auto e mezzi di terra.",
+  "Guidare Moto": "Guidare motociclette.",
+  "Sopravvivenza": "Cavartela fuori città: acqua, cibo, riparo.",
+  "Conoscenza Social / Media": "Muoverti nel giusto ambiente sociale e dei media.",
+  "Conoscenza Social / Etichetta": "Comportarti bene negli ambienti sociali e aziendali.",
+  "Foto & Video": "Fare foto e riprese di qualità.",
+  "Intervista": "Far parlare le persone con le domande giuste.",
+  "Falsificare": "Creare documenti e copie false.",
+  "Scassinare": "Aprire serrature senza chiave.",
+  "Borseggiare": "Sfilare oggetti senza farti notare.",
+  "Ricerca Dati": "Trovare informazioni in archivi e banche dati.",
+  "Mercato Azionario": "Capire e sfruttare la Borsa.",
+  "Insegnare": "Trasmettere ad altri ciò che sai.",
+  "Giroscopica / Aeromobili": "Riparare velivoli come AV e giroplani.",
+  "Sicurezza Elettronica": "Installare o aggirare allarmi e serrature elettroniche.",
+  "Danzare": "Ballare.",
+  "Nuotare": "Nuotare.",
+  "Prove di Forza": "Sfondare, piegare, sollevare.",
+  "Resistere a Torture / Droghe": "Reggere dolore, interrogatori e sostanze.",
+  "Lingua: Inglese": "Parlare e capire l'inglese.",
+  "Lingua: Spagnolo": "Parlare e capire lo spagnolo.",
+  "Lingua: Giapponese": "Parlare e capire il giapponese.",
+  "Pedinare": "Seguire qualcuno senza perderlo né farti scoprire.",
+  "Primo Soccorso": "Fermare il peggio di una ferita."
+};
+const HELP_ITEMS = {
+  w1: "Pistola potente: tanti danni, un colpo per turno.",
+  w2: "Pistola semplice e affidabile, buona per iniziare.",
+  w3: "Spara a raffica a corta e media distanza.",
+  w4: "Arma da battaglia, efficace anche da lontano.",
+  w5: "Devastante da vicino, ma ingombrante.",
+  w6: "Per il corpo a corpo, silenziosa.",
+  w7: "Protegge busto e braccia. Consigliata a tutti.",
+  w8: "Protegge le gambe.",
+  c1: "Il collegamento al sistema nervoso: serve per lo speedware.",
+  c2: "Agisci un po' prima, sempre.",
+  c3: "Agisci molto prima, per pochi turni.",
+  c4: "Aiuta a mirare.",
+  c5: "Vedi al buio le fonti di calore.",
+  c6: "Un braccio artificiale che può ospitare moduli.",
+  c7: "Lame nascoste: sei armato anche da disarmato.",
+  c8: "Armatura sotto la pelle."
+};
+const HELP_FIELDS = {
+  "INIZIATIVA": "chi agisce prima",
+  "CORSA": "metri in un turno di corsa",
+  "SALTO": "lunghezza di un salto",
+  "SOLLEVAMENTO": "peso massimo",
+  "TIRO SALVEZZA": "tira questo o meno per resistere",
+  "BTM": "danni che il tuo fisico assorbe",
+  "UMANITÀ": "10 punti persi = 1 EMP in meno"
+};
+const helpText = t => t ? `<div class="help no-print">${t}</div>` : "";
+
 const STORE_KEY = "cp2020-scheda-v2";
 const $ = id => document.getElementById(id);
 const ALL_ITEMS = [...SHOP_WEAPONS, ...SHOP_CYBER];
@@ -1301,7 +1426,7 @@ function skillRow({ name, stat, val, kind, canAdd, special }) {
   const total = special ? val : statValue(stat) + val;
   const n = esc(name);
   return `<div class="skill-row ${special ? "special" : ""} ${val ? "" : "unselected"}">
-    <div class="skill-info"><div><strong>${n}</strong></div><div class="skill-stat">${special ? "ABILITÀ SPECIALE" : `${stat} ${statValue(stat)}`}</div></div>
+    <div class="skill-info"><div><strong>${n}</strong></div><div class="skill-stat">${special ? "ABILITÀ SPECIALE" : `${stat} ${statValue(stat)}`}</div>${helpText(HELP_SKILLS[name])}</div>
     <div class="skill-controls">
       <button class="btn-small" data-act="skill" data-kind="${kind}" data-key="${n}" data-d="-1" aria-label="Riduci ${n}" ${val <= 0 ? "disabled" : ""}>-</button>
       <div class="skill-score">${val}</div>
@@ -1334,6 +1459,7 @@ function render() {
   $("stats-container").innerHTML = STAT_KEYS.map(k => `
     <div class="stat-box ${state.stats[k] >= 9 ? "highlight" : ""}"><div class="stat-name" title="${STAT_NAMES[k]}">${k}</div>
       <div class="stat-val">${statValue(k)}${statValue(k) !== state.stats[k] ? `<span class="warn" style="font-size:.7rem">/${state.stats[k]}</span>` : ""}</div>
+      ${helpText(HELP_STATS[k])}
       <div class="stat-btns">
         <button class="btn-small" data-act="stat" data-key="${k}" data-d="-1" aria-label="Riduci ${k}" ${state.stats[k] <= RULES.statMin ? "disabled" : ""}>-</button>
         <button class="btn-small" data-act="stat" data-key="${k}" data-d="1" aria-label="Aumenta ${k}" ${state.stats[k] >= RULES.statMax || total >= RULES.statPool ? "disabled" : ""}>+</button>
@@ -1342,7 +1468,7 @@ function render() {
   const { MOV, COS, EMP } = state.stats;
   $("derived-container").innerHTML = [["INIZIATIVA", "1D10+" + initiative()], ["CORSA", MOV * 3 + "m"], ["SALTO", (MOV * 3 / 4).toFixed(1) + "m"],
     ["SOLLEVAMENTO", COS * 40 + "kg"], ["TIRO SALVEZZA", COS], ["BTM", getBTM(COS)], ["UMANITÀ", `${Math.max(0, EMP * 10 - totalHL())} / ${EMP * 10}`]]
-    .map(([k, v]) => `<div class="derived-item">${k}: <span>${v}</span></div>`).join("");
+    .map(([k, v]) => `<div class="derived-item">${k}: <span>${v}</span>${helpText(HELP_FIELDS[k])}</div>`).join("");
 
   const roleLeft = RULES.roleSkillPoints - usedRole(), freeLeft = RULES.freeSkillPoints - usedFree();
   $("skill-points-badge").innerHTML = `<span class="no-print">RUOLO: ${roleLeft} / ${RULES.roleSkillPoints} PT</span>`;
@@ -1361,6 +1487,7 @@ function render() {
     return `<label class="shop-item ${on ? "" : "unselected"}" style="${why ? "opacity:.5" : ""}">
       <input type="checkbox" data-act="shop" data-key="${item.id}" ${on ? "checked" : ""} ${why ? "disabled" : ""}>
       <div class="item-details"><div class="item-header"><span>${item.name}</span><span class="item-cost">${item.cost} EB</span></div>
+      ${helpText(HELP_ITEMS[item.id])}
       <div class="item-stats">${itemSummary(item)}${item.hl ? ` | PU ${diceLabel(item.hl)}` : ""}</div>
       ${why ? `<div class="item-stats warn">${why}</div>` : ""}</div></label>
       ${on && item.hl ? `<div class="hl-row">Perdita Umanità: <strong>${itemHL(item.id)}</strong> ${state.hl[item.id] == null ? "(media)" : "(tirata)"}
