@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creazione Personaggi // Hub GDR</title>
+<style>
+  :root {
+    --bg: #111317;
+    --surface: #1a1d24;
+    --surface-hover: #222630;
+    --border: #2e3440;
+    --text-main: #eceff4;
+    --text-muted: #9aa5b1;
+    --accent-cp: #00f0ff;
+    --accent-lut: #d97736;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .hub-wrapper {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .system-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 26px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .system-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+  }
+
+  .system-card.cp::before {
+    background: var(--accent-cp);
+  }
+
+  .system-card.lut::before {
+    background: var(--accent-lut);
+  }
+
+  .system-card:hover {
+    transform: translateY(-4px);
+    background: var(--surface-hover);
+  }
+
+  .system-card.cp:hover {
+    border-color: var(--accent-cp);
+    box-shadow: 0 8px 24px rgba(0, 240, 255, 0.12);
+  }
+
+  .system-card.lut:hover {
+    border-color: var(--accent-lut);
+    box-shadow: 0 8px 24px rgba(217, 119, 54, 0.14);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+
+  .cp .tag {
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--accent-cp);
+  }
+
+  .lut .tag {
+    background: rgba(217, 119, 54, 0.15);
+    color: var(--accent-lut);
+  }
+
+  .card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .card-cta {
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cp .card-cta { color: var(--accent-cp); }
+  .lut .card-cta { color: var(--accent-lut); }
+
+  footer {
+    margin-top: 36px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="hub-wrapper">
+  <header>
+    <h1>Creazione Personaggi</h1>
+    <p class="subtitle">Seleziona il sistema di gioco per avviare il generatore di schede</p>
+  </header>
+
+  <main class="cards-grid">
+    <!-- CARD CYBERPUNK -->
+    <a href="cyberpunk.html" class="system-card cp">
+      <div>
+        <span class="tag">Sci-Fi // Distopia</span>
+        <h2 class="card-title">Cyberpunk</h2>
+        <p class="card-desc">Generatore rapido di Edgerunner: Ruolo, Caratteristiche, Abilità, Cyberware ed equipaggiamento iniziale.</p>
+      </div>
+      <div class="card-cta">Apri generatore &rarr;</div>
+    </a>
+
+    <!-- CARD L'ULTIMA TORCIA -->
+    <a href="ultima-torcia.html" class="system-card lut">
+      <div>
+        <span class="tag">Fantasy // Old School</span>
+        <h2 class="card-title">L'Ultima Torcia 2E</h2>
+        <p class="card-desc">Scheda dell'Avventuriero per le Lande: Razze, Ruoli, Pregio, Abilità iniziali, Kit e catalogo completo.</p>
+      </div>
+      <div class="card-cta">Apri generatore &rarr;</div>
+    </a>
+  </main>
+
+  <footer>
+    Strumenti di supporto al tavolo &bull; Funziona offline e su browser
+  </footer>
+</div>
+
+</body>
+</html>
