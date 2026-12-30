@@ -102,10 +102,10 @@ input[type=text],input[type=number],select{width:100%;padding:8px;font:inherit;f
 
 <section class="box" id="s3">
 <h2>3. Abilità</h2>
-<div class="help"><b>Cosa fare:</b> leggi le abilità di Razza (le hai già tutte). Poi scorri la lista a destra e tocca <b>una sola</b> Abilità di Ruolo: è quella con cui parti, a 0 Punti Avventura. Nel gioco ne guadagnerai una nuova ogni 5 Punti Avventura e, di regola, non si può prendere due volte la stessa. Le abilità bloccate hanno un prerequisito.</div>
+<div class="help"><b>Cosa fare:</b> leggi le abilità di Razza (le hai già tutte). Poi indica quante Abilità di Ruolo ti spettano (di solito <b>1</b>, a 0 Punti Avventura; se il Master ti fa partire con più Punti Avventura, una ogni 5) e tocca nella lista quelle che vuoi. Di regola non si prende due volte la stessa. Per riprendere una scheda già fatta e aggiungere abilità, usa <b>Carica scheda (PDF)</b>. Le abilità bloccate hanno un prerequisito.</div>
 <div class="g2">
 <div><span class="lbl">Abilità di Razza (innate)</span><div id="raceabs"></div></div>
-<div><span class="lbl">Abilità di Ruolo iniziale &mdash; scegline 1 <small>(scorri la lista)</small></span><div class="abbox" id="abbox" role="radiogroup" aria-label="Abilità di Ruolo"></div><div id="abnote"></div></div>
+<div><span class="lbl">Abilità di Ruolo <small>(scorri la lista e tocca per scegliere o togliere)</small></span><div style="max-width:260px;margin:4px 0 8px"><label for="f-abmax">Quante abilità di ruolo ti spettano?</label><select id="f-abmax"></select></div><div class="abbox" id="abbox" role="radiogroup" aria-label="Abilità di Ruolo"></div><div id="abnote"></div></div>
 </div>
 </section>
 
@@ -128,6 +128,7 @@ input[type=text],input[type=number],select{width:100%;padding:8px;font:inherit;f
 <div class="bar no-print">
 <button class="btn red" data-act="pdf">Scarica PDF</button>
 <button class="btn" data-act="print">Stampa</button>
+<button class="btn" data-act="load">Carica scheda (PDF)</button><input type="file" id="f-file" accept="application/pdf,.pdf" hidden>
 <button class="btn" data-act="copy">Copia come testo</button>
 <button class="btn" data-act="reset">Reset scheda</button>
 <span id="msg" style="align-self:center;font-size:.85rem"></span>
@@ -166,7 +167,7 @@ const BYNAME=Object.fromEntries(CATALOG.map(c=>[c.name.toLowerCase(),c]));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const DEF={name:'',race:'umano',role:'guerriero',pregio:'',raceExtra:'',kit:0,kitChoice:0,ability:'',cart:{},monete:''};
+const DEF={name:'',race:'umano',role:'guerriero',pregio:'',raceExtra:'',kit:0,kitChoice:0,abilities:[],abMax:1,cart:{},monete:''};
 let S=load(), search='', catf='all';
 
 function load(){
@@ -183,11 +184,14 @@ function sane(o){
   if(SL[o.raceExtra])s.raceExtra=o.raceExtra;
   if([0,1,2].includes(o.kit))s.kit=o.kit;
   if([0,1,2,3].includes(o.kitChoice))s.kitChoice=o.kitChoice;
-  if(typeof o.ability==='string'&&allAbilities(s.role).some(a=>a.n===o.ability))s.ability=o.ability;
+  const am=Math.floor(+o.abMax);if(am>=1&&am<=9)s.abMax=am;
+  const okn=allAbilities(s.role).map(a=>a.n),ab=Array.isArray(o.abilities)?o.abilities:(o.ability?[o.ability]:[]);
+  s.abilities=[...new Set(ab.filter(n=>okn.includes(n)&&(n!=="Muscoli d'Acciaio"||ROLES[s.role].dd.includes('forza'))))].slice(0,s.abMax);
   if(o.cart&&typeof o.cart==='object')for(const [k,v] of Object.entries(o.cart)){const it=BYID[k];const q=Math.floor(+v);if(it&&!it.kitOnly&&q>0)s.cart[k]=Math.min(q,it.max||99)}
   if(typeof o.monete==='string')s.monete=o.monete.replace(/[^0-9]/g,'').slice(0,8);
   return s;
 }
+const hasAb=n=>S.abilities.includes(n);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function allAbilities(role){const out=[];ABGROUPS[role]().forEach(([g,l,n])=>l.forEach(a=>out.push({...a,g,neutral:!!n})));return out}
 
@@ -247,7 +251,7 @@ function pregio(){
   const r=RACES[S.race];
   if(r.extra==='pregio'&&S.raceExtra&&r.extraOpts.includes(S.raceExtra)){
     if(have.has(S.raceExtra))conflict=S.raceExtra;else{have.add(S.raceExtra);list.push({s:S.raceExtra,src:r.extraName})}}
-  if(S.ability==='Granitico'){
+  if(hasAb('Granitico')){
     const o=['forza','coraggio','magia'].find(x=>!have.has(x));
     if(o){have.add(o);list.push({s:o,src:'Granitico'});gran=o}
   }
@@ -255,7 +259,7 @@ function pregio(){
 }
 function vitals(){
   const r=RACES[S.race],ro=ROLES[S.role];let s=r.salute+ro.salute,m=r.mana+ro.mana;
-  if(S.ability==='Resistenza')s+=3;if(S.ability==='Granitico')s+=2;if(S.ability==='Mente Meditativa')m+=2;
+  if(hasAb('Resistenza'))s+=3;if(hasAb('Granitico'))s+=2;if(hasAb('Mente Meditativa'))m+=2;
   return {s,m};
 }
 function mods(){
@@ -303,7 +307,7 @@ function render(){
   if(P.conflict)pa+=`<div class="alert bad"><b>Attenzione, Pregio coincidente:</b> hai già il Pregio ✚ in ${SL[P.conflict]}. Il secondo Pregio (${r.extraName}) non può cadere sulla stessa Caratteristica: scegline un'altra qui sopra${r.extraOpts?' ('+r.extraOpts.filter(k=>k!==P.conflict).map(k=>SL[k]).join(' o ')+')':''}.</div>`;
   if(r.extra==='pregio'&&!S.raceExtra)pa+=`<div class="alert warn">Scegli anche il secondo Pregio di razza (${r.extraName}).</div>`;
   if(P.gran)pa+=`<div class="alert warn">Granitico ti dà un Pregio ✚ in <b>${SL[P.gran]}</b>${P.gran!=='forza'?' (Forza era già coperta)':''}.</div>`;
-  if(S.ability==='Granitico'&&!P.gran)pa+=`<div class="alert warn">Granitico: hai già il ✚ in Forza, Coraggio e Magia, nessun Pregio extra.</div>`;
+  if(hasAb('Granitico')&&!P.gran)pa+=`<div class="alert warn">Granitico: hai già il ✚ in Forza, Coraggio e Magia, nessun Pregio extra.</div>`;
   if(!S.pregio)pa+=`<div class="alert warn">Tira o scegli il tuo Pregio.</div>`;
   $('#pregioalerts').innerHTML=pa;
   // vitali
@@ -317,15 +321,14 @@ function render(){
   let h='';ABGROUPS[S.role]().forEach(([g,l,n])=>{
     h+=`<div class="abg ${n?'neutral':''}">${esc(g)}${n?' (neutre)':''}</div>`;
     l.forEach(a=>{const lk=abLock({n:a.n});
-      h+=`<button type="button" class="abi ${S.ability===a.n?'sel':''} ${lk&&lk.hard?'lock':''}" role="radio" aria-checked="${S.ability===a.n}" ${lk&&lk.hard?'aria-disabled="true"':''} data-act="ability" data-v="${esc(a.n)}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${lk?`<i class="${lk.hard?'hard':''}">${lk.hard?'Bloccata: ':lk.info?'Nota: ':'Attenzione: '}${esc(lk.txt)}</i>`:''}</button>`})});
+      h+=`<button type="button" class="abi ${hasAb(a.n)?'sel':''} ${lk&&lk.hard?'lock':''}" role="checkbox" aria-checked="${hasAb(a.n)}" ${lk&&lk.hard?'aria-disabled="true"':''} data-act="ability" data-v="${esc(a.n)}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${lk?`<i class="${lk.hard?'hard':''}">${lk.hard?'Bloccata: ':lk.info?'Nota: ':'Attenzione: '}${esc(lk.txt)}</i>`:''}</button>`})});
   $('#abbox').innerHTML=h;
-  let an='';
-  if(!S.ability)an=`<div class="alert warn">Tocca un'abilità per sceglierla.</div>`;
-  else{const sel=allAbilities(S.role).find(a=>a.n===S.ability);const lk=abLock({n:S.ability});
-    an=`<div class="alert ok"><b>Scelta:</b> ${esc(S.ability)}.</div>`;
-    if(lk&&!lk.info)an+=`<div class="alert warn">${esc(lk.txt)}</div>`;
-    if(ro.hybrid&&sel&&!sel.neutral)an+=`<div class="alert warn">Alla prossima abilità (5 Punti Avventura) dovrai sceglierla da un <b>altro gruppo</b> (${esc(ro.hybrid.replace(/^Regola avanzamento: /,''))})</div>`;
-    if(ro.hybrid&&sel&&sel.neutral)an+=`<div class="alert warn">Questa è un'abilità neutra: non conta per l'alternanza. ${esc(ro.hybrid.replace(/^Regola avanzamento: /,''))}</div>`}
+  const fam=$('#f-abmax');if(!fam.options.length)fam.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n}</option>`).join('');fam.value=S.abMax;
+  const allA=allAbilities(S.role),chosen=S.abilities.map(n=>allA.find(x=>x.n===n)).filter(Boolean);
+  let an=`<div class="alert ${chosen.length===S.abMax?'ok':'warn'}"><b>Scelte: ${chosen.length}/${S.abMax}</b>${chosen.length?' - '+chosen.map(x=>esc(x.n)).join(', '):''}${chosen.length<S.abMax?'. Tocca altre abilità per completare.':'.'}</div>`;
+  chosen.forEach(x=>{const lk=abLock(x);if(lk&&!lk.info&&!lk.hard)an+=`<div class="alert warn">${esc(x.n)}: ${esc(lk.txt)}</div>`});
+  if(ro.hybrid){const seq=chosen.filter(x=>!x.neutral),bad=seq.find((x,k)=>k&&x.g===seq[k-1].g);
+    an+=bad?`<div class="alert bad"><b>Alternanza non rispettata:</b> ${esc(bad.n)} segue un'altra abilità dello stesso gruppo (${esc(bad.g)}). Cambia una scelta (l'ordine è quello in cui le tocchi).</div>`:`<div class="alert warn">${esc(ro.hybrid)}</div>`}
   $('#abnote').innerHTML=an;
   // kit
   $('#kits').innerHTML=ro.kits.map((k,i)=>`<button type="button" class="kit ${S.kit===i?'on':''}" data-act="kit" data-v="${i}" aria-pressed="${S.kit===i}"><b>${S.kit===i?'▶ ':''}Kit ${i+1}</b><span>${esc(k)}.</span></button>`).join('');
@@ -370,7 +373,7 @@ function render(){
   <h4 style="margin-top:8px">Nello Zaino</h4>${li(I.bag.map(b=>b.label+(b.sp!==1?' ('+b.sp+' Spazi)':'')))}<h4>Pozioni, Pergamene, Pugnali</h4>${li(I.band.map(b=>b.label))}</div>
   <div><h4>Indossato e impugnato</h4>${li(I.worn)}<h4>Razioni: ${I.ration}/16 &middot; Frecce/Dardi: ${I.ammo}/20 &middot; Monete: ${esc(S.monete||'-')}</h4>${I.ext.length?`<h4 style="margin-top:6px">Animali e trasporti</h4>${li(I.ext)}`:''}</div>`;
   // checklist
-  const ck=[['Razza e Ruolo',true],['Pregio',!!S.pregio&&!P.conflict&&(r.extra!=='pregio'||!!S.raceExtra)],['Bonus di razza',r.extra!=='plus'||!!S.raceExtra],['Abilità',!!S.ability],['Kit',true],['Monete',!I.monete||!!S.monete],['Spazi ok',!(I.used>I.cap)],['Nome',!!S.name.trim()]];
+  const ck=[['Razza e Ruolo',true],['Pregio',!!S.pregio&&!P.conflict&&(r.extra!=='pregio'||!!S.raceExtra)],['Bonus di razza',r.extra!=='plus'||!!S.raceExtra],['Abilità',S.abilities.length===S.abMax],['Kit',true],['Monete',!I.monete||!!S.monete],['Spazi ok',!(I.used>I.cap)],['Nome',!!S.name.trim()]];
   $('#checklist').innerHTML=ck.map(([t,o])=>`<span class="d ${o?'on':''}">${t}</span>`).join('');
   document.querySelectorAll('.abbox,#shop').forEach(e=>{if(scr[e.id])e.scrollTop=scr[e.id]});
   save();
@@ -379,11 +382,11 @@ function render(){
 // ---------- modello documento (usato da PDF, stampa e testo) ----------
 function doc(){
   const r=RACES[S.race],ro=ROLES[S.role],V=vitals(),M=mods(),P=pregio(),I=inventory();
-  const sel=S.ability?allAbilities(S.role).find(a=>a.n===S.ability):null;
+  const abs=S.abilities.map(n=>allAbilities(S.role).find(x=>x.n===n)).filter(Boolean);
   return {name:S.name.trim()||'Senza nome',race:r.name,role:ro.name,salute:V.s,mana:V.m,arm:I.armVal,
    pregio:P.list.map(p=>SL[p.s]),
    stats:STATS.map(([k,l])=>({k,l,f:(ro.dd.includes(k)?'2D':'1D')+(M[k]>0?'+'+M[k]:M[k]<0?M[k]:''),dd:ro.dd.includes(k),pg:P.list.some(p=>p.s===k)})),
-   raceAbs:r.abs,ab:sel,hybrid:ro.hybrid,kit:'Kit '+(S.kit+1),
+   raceAbs:r.abs,abs,hybrid:ro.hybrid,kit:'Kit '+(S.kit+1),
    worn:I.worn,bag:I.bag.map(b=>b.label),band:I.band.map(b=>b.label),ext:I.ext,weapons:I.weapons,ration:I.ration,ammo:I.ammo,monete:S.monete||'',
    used:I.used,cap:I.cap,bandCap:I.bandCap,bandUsed:Math.min(I.bandN,I.bandCap)};
 }
@@ -391,7 +394,7 @@ function textSheet(){
   const d=doc();const L=[];
   L.push("L'ULTIMA TORCIA - "+d.name,`${d.race} ${d.role}`,'');
   L.push(`Salute ${d.salute} | Mana ${d.mana} | Armatura ${d.arm} | Pregio: ${d.pregio.join(', ')||'-'}`,'Caratteristiche: '+d.stats.map(s=>`${s.l} ${s.f}${s.pg?' (Pregio)':''}`).join(', '),'');
-  L.push('Abilità di razza: '+d.raceAbs.map(a=>a.n).join(', '),'Abilità di ruolo: '+(d.ab?d.ab.n:'-'),'');
+  L.push('Abilità di razza: '+d.raceAbs.map(a=>a.n).join(', '),'Abilità di ruolo: '+(d.abs.map(x=>x.n).join(', ')||'-'),'');
   L.push(`Kit: ${d.kit}`,'Indossato/impugnato: '+(d.worn.join(', ')||'-'),'Zaino: '+(d.bag.join(', ')||'-'),'Bandoliera: '+(d.band.join(', ')||'-'));
   L.push(`Razioni ${d.ration} | Frecce/Dardi ${d.ammo} | Monete ${d.monete||'-'} | Spazi ${d.used}/${d.cap}`);
   if(d.ext.length)L.push('Animali/trasporti: '+d.ext.join(', '));
@@ -403,7 +406,7 @@ function printHTML(){
   <h3>Salute, Mana, Armatura, Pregio</h3><p>Salute <b>${d.salute}</b> &nbsp; Mana <b>${d.mana}</b> &nbsp; Armatura <b>${d.arm}</b> &nbsp; Pregio ✚: <b>${esc(d.pregio.join(', ')||'-')}</b></p>
   <h3>Caratteristiche</h3><table><tr>${d.stats.map(s=>`<th>${s.l}</th>`).join('')}</tr><tr>${d.stats.map(s=>`<td><b>${s.f}</b>${s.pg?' ✚':''}</td>`).join('')}</tr></table>
   <h3>Abilità di razza</h3>${li(d.raceAbs.map(a=>a.n+': '+a.d))}
-  <h3>Abilità di ruolo</h3><table><tr><th>Punti Avventura</th>${[0,5,10,15,20,25,30,35,40].map(n=>`<th>${n}</th>`).join('')}</tr><tr><td>Abilità</td><td colspan="9">${d.ab?esc(d.ab.n)+': '+esc(d.ab.d):''}</td></tr>${[1,2,3,4].map(()=>'<tr><td>&nbsp;</td><td colspan="9"></td></tr>').join('')}</table>
+  <h3>Abilità di ruolo</h3><table><tr><th>Punti Avventura</th>${[0,5,10,15,20,25,30,35,40].map(n=>`<th>${n}</th>`).join('')}</tr>${d.abs.map(x=>`<tr><td colspan="10"><b>${esc(x.n)}:</b> ${esc(x.d)}</td></tr>`).join('')}${Array(Math.max(1,4-d.abs.length)).fill('<tr><td>&nbsp;</td><td colspan="9"></td></tr>').join('')}</table>
   <h3>Indossato e impugnato</h3>${li(d.worn)}
   <h3>Armi</h3>${d.weapons.length?'<table><tr><th>Arma</th><th>Attacco</th><th>Danno</th></tr>'+d.weapons.map(w=>`<tr><td>${esc(w.n)}</td><td></td><td>${esc(w.d)}</td></tr>`).join('')+'</table>':'<p>-</p>'}
   <h3>Zaino (Spazi ${d.used}/${d.cap})</h3>${li(d.bag)}<h3>Bandoliera (${d.bandUsed}/${d.bandCap})</h3>${li(d.band)}
@@ -411,11 +414,15 @@ function printHTML(){
 }
 
 // ---------- PDF diretto ----------
+function encState(){const b=new TextEncoder().encode(JSON.stringify(S));let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decState(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))))}
+function loadPDF(file){const fr=new FileReader();fr.onload=()=>{try{const m=new TextDecoder('latin1').decode(new Uint8Array(fr.result)).match(/UT1:([A-Za-z0-9_-]+)/);if(!m)throw 0;S=sane(decState(m[1]));search='';$('#f-search').value='';render();flash('Scheda caricata: modificala e riscarica il PDF.')}catch(e){flash('Questo PDF non è una scheda creata con questo strumento.')}};fr.readAsArrayBuffer(file)}
 const pdfSafe=t=>String(t).replace(/\s*\(✚\)/g,'').replace(/✚/g,'Pregio');
 function makePDF(){
   const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw new Error('jsPDF non disponibile');
   const d=doc(),p=new J({unit:'mm',format:'a4'}),W=210,m=14,iw=W-2*m;let y=m;
   const F=(st,sz)=>{p.setFont('times',st);p.setFontSize(sz)};
+  p.setProperties({subject:'UT1:'+encState(),creator:"L'Ultima Torcia"});
   const need=h=>{if(y+h>287){p.addPage();y=m}};
   const head=t=>{need(12);y+=3;F('bold',11);p.setTextColor(0);p.text(t.toUpperCase(),m,y);p.setLineWidth(.3);p.line(m,y+1.2,W-m,y+1.2);y+=6};
   const para=(t,sz=10,st='normal',x=m,w=iw)=>{F(st,sz);const ls=p.splitTextToSize(pdfSafe(t),w);ls.forEach(l=>{need(5);p.text(l,x,y);y+=sz*.42+.9})};
@@ -438,10 +445,10 @@ function makePDF(){
   head('Abilità di ruolo');
   need(40);
   const cw=iw/9;F('bold',8);[0,5,10,15,20,25,30,35,40].forEach((n,i)=>{p.rect(m+i*cw,y,cw,5);p.text(n+' PA',m+i*cw+cw/2,y+3.6,{align:'center'})});y+=5;
-  [1,2,3,4,5].forEach((_,r)=>{p.rect(m,y,iw,6.5);for(let i=1;i<9;i++)p.line(m+i*cw,y,m+i*cw,y+6.5);
-    if(r===0&&d.ab){F('bold',8);p.text(d.ab.n,m+1.5,y+4.4);p.rect(m+cw*0+cw-4.5,y+1.5,3,3);p.line(m+cw-4.5,y+1.5,m+cw-1.5,y+4.5);p.line(m+cw-1.5,y+1.5,m+cw-4.5,y+4.5)}
+  Array.from({length:Math.max(5,d.abs.length+2)}).forEach((_,r)=>{need(7);p.rect(m,y,iw,6.5);
+    if(d.abs[r]){F('bold',8.5);p.text(d.abs[r].n,m+1.5,y+4.4)}else for(let i=1;i<9;i++)p.line(m+i*cw,y,m+i*cw,y+6.5);
     y+=6.5});
-  if(d.ab){y+=4;para(d.ab.n+': '+d.ab.d,9)}
+  y+=4;d.abs.forEach(x=>para(x.n+': '+x.d,9))
   if(d.hybrid)para(d.hybrid,8.5,'italic');
   head('Indossato e impugnato');para(d.worn.join(', ')||'-',9.5);
   if(d.weapons.length){head('Armi');need(8+d.weapons.length*6);F('bold',9);p.rect(m,y,iw,5.5);p.text('Arma',m+1.5,y+4);p.text('Attacco',m+95,y+4);p.text('Danno',m+130,y+4);y+=5.5;
@@ -462,7 +469,8 @@ function flash(t){const m=$('#msg');m.textContent=t;setTimeout(()=>{m.textConten
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
-  if(a==='ability'){const lk=abLock({n:v});if(lk&&lk.hard){flash('Prerequisito mancante: '+lk.txt);return}S.ability=v;render()}
+  if(a==='ability'){const lk=abLock({n:v});if(lk&&lk.hard){flash('Prerequisito mancante: '+lk.txt);return}const k=S.abilities.indexOf(v);if(k>=0)S.abilities.splice(k,1);else if(S.abilities.length>=S.abMax){flash('Hai già scelto '+S.abMax+' abilità: togline una o aumenta il numero.');return}else S.abilities.push(v);render()}
+  else if(a==='load'){$('#f-file').click()}
   else if(a==='kit'){S.kit=+v;S.kitChoice=0;render()}
   else if(a==='inc'){const it=BYID[v];S.cart[v]=Math.min((S.cart[v]||0)+1,it.max||99);render()}
   else if(a==='dec'){if(S.cart[v]>1)S.cart[v]--;else delete S.cart[v];render()}
@@ -475,10 +483,12 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target.id;
   if(t==='f-race'){S.race=e.target.value;S.raceExtra='';render()}
-  else if(t==='f-role'){S.role=e.target.value;S.ability='';S.kit=0;S.kitChoice=0;render()}
+  else if(t==='f-role'){S.role=e.target.value;S.abilities=[];S.kit=0;S.kitChoice=0;render()}
   else if(t==='f-pregio'){S.pregio=e.target.value;render()}
   else if(t==='f-extra'){S.raceExtra=e.target.value;render()}
   else if(t==='f-kc'){S.kitChoice=+e.target.value;render()}
+  else if(t==='f-abmax'){S.abMax=+e.target.value;S.abilities=S.abilities.slice(0,S.abMax);render()}
+  else if(t==='f-file'){const f=e.target.files[0];e.target.value='';if(f&&confirm('Caricando la scheda sostituirai quella attuale. Continuare?'))loadPDF(f)}
   else if(t==='f-cat'){catf=e.target.value;render()}
 });
 $('#f-name').addEventListener('input',e=>{S.name=e.target.value.slice(0,60);save();$('#checklist')&&render()});
